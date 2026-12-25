@@ -7,9 +7,8 @@ export function resultFor(route,places,day,hints) {
 }
 
 export function finish(record,result) {
-  if (!record.first) return {...record,first:result,complete:true};
-  const bestReplay = !record.bestReplay || result.score>record.bestReplay.score ? result : record.bestReplay;
-  return {...record,bestReplay,complete:true};
+  const first=record.first??result;
+  return {...record,first,route:[...first.route],hints:first.hints,pending:{},complete:true};
 }
 
 const validIndex = n => Number.isInteger(n) && n>=0 && n<4;
@@ -36,8 +35,10 @@ export function restore(record,puzzle,places) {
   }
   const first=result(record.first);
   const bestReplay=first && result(record.bestReplay);
-  const complete=record.complete===true && !!first;
-  const route=validRoute(record.route,complete) ? record.route : first?.route ?? Array(4).fill(null);
+  // Older saves may contain an edited route or an unfinished replay.
+  if(first) return finish({bestReplay,current:0},first);
+  const complete=false;
+  const route=validRoute(record.route,false) ? record.route : Array(4).fill(null);
   const current=validIndex(record.current)?record.current:0;
   const pending={};
   for (const [key,value] of Object.entries(record.pending??{})) {
@@ -88,6 +89,8 @@ export function progressStore(storage,places,notice) {
   }
   function write(puzzle,state) {
     const k=key(puzzle);
+    // Never let an older open tab overwrite a submitted trip.
+    if(read(puzzle)?.first) return true;
     const record=structuredClone({...state,schema:1,id:puzzle.id,version:puzzle.version});
     try {
       const db=storage();

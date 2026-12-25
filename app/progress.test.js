@@ -29,12 +29,16 @@ test('late plays count once and do not extend the on-time streak',()=>{
   assert.deepEqual(stats(days,b=>b.day===firstDay+5?null:{first:{day:Math.max(firstDay+3,b.day)}}),
     {completed:5,streak:2});
 });
-test('a replay never replaces the first score or a better replay',()=>{
+test('a submitted score is final even with an unfinished replay from an older version',()=>{
   const original=finish({},state.first);
   const second=finish(original,{...state.first,score:200});
   const third=finish(second,{...state.first,score:100});
   assert.deepEqual(third.first,state.first);
-  assert.equal(third.bestReplay.score,200);
+  assert.equal(third.bestReplay,undefined);
+  const locked=restore({...state,complete:false,route:Array(4).fill(null),pending:{4:{letter:'x',side:0}}},p,places);
+  assert.equal(locked.complete,true);
+  assert.deepEqual(locked.route,p.best);
+  assert.deepEqual(locked.pending,{});
 });
 test('session fallback works when storage is blocked, corrupt or outdated',()=>{
   for(const storage of [()=>{throw Error()},()=>({getItem:()=>'{'}),()=>({getItem:()=>'{"schema":4}'})]){
@@ -47,9 +51,9 @@ test('session fallback works when storage is blocked, corrupt or outdated',()=>{
   }
 });
 test('invalid IDs, seed overrides and non-letter drafts cannot enter the board',()=>{
-  const restored=restore({...state,route:['bad',null,null,null],complete:false,
+  const restored=restore({...state,first:null,route:['bad',null,null,null],complete:false,
     pending:{2:{side:0,letter:'z'},3:{side:0,letter:'<img>'},4:{side:0,letter:'b'}}},p,places);
-  assert.deepEqual(restored.route,p.best);
+  assert.deepEqual(restored.route,Array(4).fill(null));
   assert.deepEqual(restored.pending,{4:{side:0,letter:'b'}});
 });
 test('legacy local saves retain demo seeds and migrate numeric IDs',()=>{
@@ -88,10 +92,10 @@ test('a fresh session restores confirmed stops, draft, cursor, hints and scores'
   const resumed=session().read(p);
   for(const key of ['route','pending','current','activeCell','hints']) assert.deepEqual(resumed[key],draft[key]);
   assert.equal(session().read(daily(p.day+1)),undefined);
-  const replay=resultFor(p.best,places,p.day+1,0);
-  session().write(p,finish(state,replay));
+  session().write(p,finish(draft,state.first));
+  session().write(p,draft);
   assert.deepEqual(session().read(p).first,state.first);
-  assert.deepEqual(session().read(p).bestReplay,replay);
+  assert.equal(session().read(p).complete,true);
 });
 
 test('recovery survives a restart without overwriting incompatible data',()=>{
@@ -111,10 +115,11 @@ test('retry a failed write on the next edit and clear the storage warning',()=>{
   const db=localDatabase();
   let blocked=true,message;
   const store=progressStore(()=>{if(blocked) throw Error(); return db},places,m=>message=m);
-  assert.equal(store.write(p,state),false);
+  const draft={...state,first:null,complete:false};
+  assert.equal(store.write(p,draft),false);
   assert.ok(message);
   blocked=false;
-  assert.equal(store.write(p,{...state,hints:4}),true);
+  assert.equal(store.write(p,{...draft,hints:4}),true);
   assert.equal(message,'');
   assert.equal(progressStore(()=>db,places,assert.fail).read(p).hints,4);
 });

@@ -71,7 +71,7 @@ dialog h2{font-size:26px;margin:0 0 16px}
 #close{position:absolute;right:10px;top:5px;font-size:26px}
 section p,.game p{line-height:1.52;margin:14px 0}
 .results .eyebrow{margin-bottom:8px}
-.results .row>b{background:var(--mint);padding:4px 9px;font-size:14px}
+.rank-badge{border-radius:6px;background:var(--mint);padding:4px 9px;font-size:14px}
 .results p{font-size:14px;margin:4px 0 14px}
 .results .pill{flex:1;padding:10px}
 .map{display:block;width:100%;aspect-ratio:2;background:#e7f5fc;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}
@@ -146,8 +146,8 @@ li{padding:9px 0;border-bottom:1px solid var(--line)}
 #submit:disabled{color:#777;border-color:#aaa}
 @media(max-width:520px){#matches{margin:12px 0 8px}}
 .record{display:block;margin-bottom:12px}
-#storage-note:not(:empty),#rollover{background:#fff0b8;font-size:14px;padding:10px;text-align:center;width:100%}
-#rollover{background:var(--mint);font-weight:650}
+#storage-note:not(:empty){background:#fff0b8;font-size:14px;padding:10px;text-align:center;width:100%}
+
 .map.focused #playerLayer,.map.focused #bestLayer{opacity:.15}
 .leg-tip{display:block;margin-bottom:10px}
 .itinerary li{padding:0}
@@ -156,3 +156,10 @@ li{padding:9px 0;border-bottom:1px solid var(--line)}
 .leg[data-trip="1"][aria-pressed=true]{background:#fff0e9;box-shadow:inset 3px 0 #b9320d}
 .change-place{padding:4px 0;font-weight:650;text-decoration:underline}
 #save-status:not([hidden]){display:block;text-align:center;font-size:12px;margin-top:10px}
+.return-note{display:grid;gap:4px;text-align:center;background:var(--mint);padding:16px;border-radius:12px}
+.return-note strong{font-size:19px;letter-spacing:-.5px}
+.history{padding:0;list-style:none}
+.history .row{margin-bottom:4px;font-size:14px}
+.rank-badge{white-space:nowrap}
+.rank-step{padding:10px 12px;border-radius:6px}
+.rank-step.achieved{background:var(--mint)}

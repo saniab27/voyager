@@ -62,9 +62,9 @@ and follows hints through a familiar solution starting from each of the four sid
 
 Each UTC date has its own puzzle ID. Add future editions using a new effective
 date in calendar.js and preserve earlier editions and dictionary versions.
-The demo archive and practice fixture are separate from the streak calendar.
-First results persist in browser storage. Replays and late archive completions
-cannot increase a same-day streak. Clearing site data removes local history.
+Each browser can submit once per UTC day. Past trips show the first submission
+and its rank. Unfinished puzzles close at midnight. Clearing site data removes
+local history and the submission limit for that browser.
 
 From a fresh checkout, run the following checks before publishing.
 
@@ -83,5 +83,5 @@ The casual client exposes the best routes. It cannot verify competitive results.
 
 Before a public release, review the selected candidates with players and test
 the preview on physical phones. Check keyboard visibility, locked corners,
-restore after two letters, Hint, replay, map panning and UTC rollover. A preview
+restore after two letters, Hint, submission locking, map panning and UTC rollover. A preview
 domain and a production domain have separate browser storage.
