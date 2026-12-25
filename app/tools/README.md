@@ -45,7 +45,21 @@ Archive the report outside the published site for human review before release.
 
 ## Daily edition and release checks
 
-The first edition starts on 21 December 2026 UTC and cycles through 50 boards.
+The original 50 boards start on 21 December 2026 UTC. An additional 68 start
+on 9 February 2027. The combined 118 boards repeat from 18 April 2027 unless
+a new batch is appended before then. All clients must use the same app version
+and an accurate device clock. No sign-in or network time service is required.
+
+Reproduce the second batch with `python3 -B app/tools/extend.py`. This can
+take several minutes. The second batch requires two familiar starting choices
+on every side and excludes previously used sets of four best familiar place IDs.
+It has no new 5 × 4 boards because none of the candidates met all the filters.
+These checks estimate familiarity. Review the actual place names with players
+before release. The automated Python suite rechecks the two approachable tiers
+against the saved optima. Full dictionary optimization runs during generation.
+The JavaScript suite checks every board with all 24 side orders for the best route
+and follows hints through a familiar solution starting from each of the four sides.
+
 Each UTC date has its own puzzle ID. Add future editions using a new effective
 date in calendar.js and preserve earlier editions and dictionary versions.
 The demo archive and practice fixture are separate from the streak calendar.

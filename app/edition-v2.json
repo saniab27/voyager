@@ -1,0 +1,1090 @@
+[
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "4": "b",
+      "39": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1567043",
+      "geonames:3939023",
+      "geonames:1606250",
+      "geonames:3691148"
+    ],
+    "id": "v2-1"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "3": "l",
+      "44": "o"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1720681",
+      "geonames:3472138",
+      "geonames:1691509",
+      "geonames:6316881"
+    ],
+    "id": "v2-2"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "5": "o",
+      "37": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1749822",
+      "geonames:3682108",
+      "geonames:1735799",
+      "geonames:3653015"
+    ],
+    "id": "v2-3"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "21": "m",
+      "36": "o"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2187454",
+      "geonames:2497509",
+      "geonames:6241325",
+      "geonames:2514216"
+    ],
+    "id": "v2-4"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "28": "o",
+      "8": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:6316885",
+      "geonames:1689994",
+      "geonames:6316314",
+      "geonames:1720751"
+    ],
+    "id": "v2-5"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "40": "n",
+      "17": "i"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3436134",
+      "geonames:1793999",
+      "geonames:3866425",
+      "geonames:8403618"
+    ],
+    "id": "v2-6"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "4": "a",
+      "38": "m"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3659578",
+      "geonames:12622018",
+      "geonames:3689560",
+      "geonames:1985663"
+    ],
+    "id": "v2-7"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "35": "n",
+      "15": "h"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1636507",
+      "geonames:3689560",
+      "geonames:13100483",
+      "geonames:3675668"
+    ],
+    "id": "v2-8"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "5": "a",
+      "50": "l"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1705536",
+      "geonames:6318714",
+      "geonames:1697175",
+      "geonames:3459352"
+    ],
+    "id": "v2-9"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "35": "d",
+      "29": "n"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3859965",
+      "geonames:1806097",
+      "geonames:3462369",
+      "geonames:1666323"
+    ],
+    "id": "v2-10"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "28": "i",
+      "29": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1722005",
+      "geonames:3456368",
+      "geonames:1795928",
+      "geonames:3468551"
+    ],
+    "id": "v2-11"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "4": "a",
+      "55": "i"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1794700",
+      "geonames:3890949",
+      "geonames:8419425",
+      "geonames:3837213"
+    ],
+    "id": "v2-12"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "3": "e",
+      "38": "i"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1845759",
+      "geonames:3430415",
+      "geonames:11147658",
+      "geonames:3467467"
+    ],
+    "id": "v2-13"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "21": "d",
+      "36": "n"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1667982",
+      "geonames:6317286",
+      "geonames:1894616",
+      "geonames:3442727"
+    ],
+    "id": "v2-14"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "6": "r",
+      "53": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1733697",
+      "geonames:3406948",
+      "geonames:1705536",
+      "geonames:11669527"
+    ],
+    "id": "v2-15"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "3": "s",
+      "40": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3429886",
+      "geonames:1670157",
+      "geonames:3456368",
+      "geonames:1798449"
+    ],
+    "id": "v2-16"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "21": "l",
+      "36": "d"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2042738",
+      "geonames:3455478",
+      "geonames:1894616",
+      "geonames:3458211"
+    ],
+    "id": "v2-17"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "7": "i",
+      "51": "l"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "country:malaysia",
+      "geonames:3689560",
+      "geonames:1629131",
+      "geonames:3770718"
+    ],
+    "id": "v2-18"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "4": "i",
+      "37": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3652100",
+      "geonames:1734399",
+      "geonames:3681957",
+      "geonames:1734821"
+    ],
+    "id": "v2-19"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "6": "l",
+      "48": "n"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3443341",
+      "geonames:1894616",
+      "geonames:3434095",
+      "geonames:1815669"
+    ],
+    "id": "v2-20"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "32": "e",
+      "33": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1649593",
+      "geonames:3689560",
+      "geonames:1651555",
+      "geonames:3648279"
+    ],
+    "id": "v2-21"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "3": "a",
+      "39": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3460740",
+      "geonames:1847966",
+      "geonames:3456283",
+      "geonames:1861280"
+    ],
+    "id": "v2-22"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "2": "u",
+      "33": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3465038",
+      "geonames:1731486",
+      "geonames:3433836",
+      "geonames:1666323"
+    ],
+    "id": "v2-23"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "35": "n",
+      "8": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1849594",
+      "geonames:3472444",
+      "geonames:1894616",
+      "geonames:3446019"
+    ],
+    "id": "v2-24"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "40": "r",
+      "9": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1690570",
+      "geonames:3468551",
+      "geonames:1705536",
+      "geonames:11669527"
+    ],
+    "id": "v2-25"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "3": "h",
+      "38": "m"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3670419",
+      "geonames:7281987",
+      "geonames:3689560",
+      "geonames:1734399"
+    ],
+    "id": "v2-26"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "4": "a",
+      "32": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1638284",
+      "geonames:3639725",
+      "geonames:1634266",
+      "geonames:3377408"
+    ],
+    "id": "v2-27"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "28": "e",
+      "36": "l"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3859965",
+      "geonames:1855095",
+      "geonames:3463761",
+      "geonames:1815669"
+    ],
+    "id": "v2-28"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "40": "n",
+      "25": "t"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2208032",
+      "geonames:2521857",
+      "geonames:2193703",
+      "geonames:3107677"
+    ],
+    "id": "v2-29"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "6": "a",
+      "39": "t"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3429403",
+      "geonames:1670106",
+      "geonames:3460598",
+      "geonames:1670157"
+    ],
+    "id": "v2-30"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "5": "d",
+      "33": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3458479",
+      "geonames:1730398",
+      "geonames:3461724",
+      "geonames:1707398"
+    ],
+    "id": "v2-31"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "35": "a",
+      "36": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3447409",
+      "geonames:1894616",
+      "geonames:3461576",
+      "geonames:11777400"
+    ],
+    "id": "v2-32"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "6": "a",
+      "53": "i"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2193703",
+      "geonames:2498704",
+      "geonames:6220565",
+      "geonames:2521738"
+    ],
+    "id": "v2-33"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "3": "e",
+      "39": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2038087",
+      "geonames:3433975",
+      "geonames:1855095",
+      "geonames:3894319"
+    ],
+    "id": "v2-34"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "5": "i",
+      "35": "d"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1695283",
+      "geonames:3437842",
+      "geonames:1713917",
+      "geonames:3453315"
+    ],
+    "id": "v2-35"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "14": "n",
+      "15": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1636507",
+      "geonames:3689833",
+      "geonames:13100483",
+      "geonames:3770718"
+    ],
+    "id": "v2-36"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "4": "g",
+      "54": "s"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1798713",
+      "geonames:3456368",
+      "geonames:1852588",
+      "geonames:3429886"
+    ],
+    "id": "v2-37"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "14": "u",
+      "22": "i"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1670826",
+      "geonames:3461994",
+      "geonames:1894616",
+      "geonames:3469294"
+    ],
+    "id": "v2-38"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "3": "s",
+      "33": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3653403",
+      "geonames:12622018",
+      "geonames:3626402",
+      "geonames:1214189"
+    ],
+    "id": "v2-39"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "35": "o",
+      "36": "i"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1852890",
+      "geonames:3461588",
+      "geonames:1894616",
+      "geonames:3447409"
+    ],
+    "id": "v2-40"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "16": "u",
+      "41": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1647003",
+      "geonames:3681797",
+      "geonames:1626381",
+      "geonames:3647651"
+    ],
+    "id": "v2-41"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "6": "n",
+      "38": "b"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1607978",
+      "geonames:3655673",
+      "geonames:1213855",
+      "geonames:3653015"
+    ],
+    "id": "v2-42"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "2": "a",
+      "35": "d"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1625585",
+      "geonames:3406946",
+      "geonames:1636544",
+      "geonames:3385922"
+    ],
+    "id": "v2-43"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "5": "n",
+      "46": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3652100",
+      "geonames:1213855",
+      "geonames:3689560",
+      "geonames:13100483"
+    ],
+    "id": "v2-44"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "32": "i",
+      "25": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3457147",
+      "geonames:1687164",
+      "geonames:6316432",
+      "geonames:1702077"
+    ],
+    "id": "v2-45"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "28": "i",
+      "15": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:7843633",
+      "geonames:3473964",
+      "geonames:7424125",
+      "geonames:3433836"
+    ],
+    "id": "v2-46"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "2": "e",
+      "34": "o"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3447848",
+      "geonames:1670106",
+      "geonames:3461406",
+      "geonames:1852736"
+    ],
+    "id": "v2-47"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "5": "i",
+      "45": "g"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1684491",
+      "geonames:3948642",
+      "geonames:1711982",
+      "geonames:12969866"
+    ],
+    "id": "v2-48"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "24": "b",
+      "9": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1627267",
+      "geonames:3690250",
+      "geonames:1626312",
+      "geonames:3670280"
+    ],
+    "id": "v2-49"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "4": "b",
+      "39": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3460967",
+      "geonames:1847966",
+      "geonames:3456283",
+      "geonames:1861280"
+    ],
+    "id": "v2-50"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "12": "t",
+      "7": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1789897",
+      "geonames:3460629",
+      "geonames:1785412",
+      "geonames:3855244"
+    ],
+    "id": "v2-51"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "3": "n",
+      "44": "o"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2187454",
+      "geonames:2498704",
+      "geonames:6241325",
+      "geonames:2542147"
+    ],
+    "id": "v2-52"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "48": "n",
+      "33": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1819980",
+      "geonames:3904666",
+      "geonames:1687801",
+      "geonames:3468551"
+    ],
+    "id": "v2-53"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "28": "i",
+      "8": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:6194195",
+      "geonames:3473964",
+      "geonames:11147658",
+      "geonames:3447848"
+    ],
+    "id": "v2-54"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "12": "e",
+      "7": "o"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3682108",
+      "geonames:1634266",
+      "geonames:3631507",
+      "geonames:1643981"
+    ],
+    "id": "v2-55"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "21": "m",
+      "15": "e"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3435038",
+      "geonames:1871537",
+      "geonames:3843123",
+      "geonames:1835235"
+    ],
+    "id": "v2-56"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "2": "r",
+      "51": "o"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:2169956",
+      "geonames:2521857",
+      "geonames:2193703",
+      "geonames:2520052"
+    ],
+    "id": "v2-57"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "21": "a",
+      "15": "m"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1801797",
+      "geonames:3461994",
+      "geonames:1894616",
+      "geonames:3437842"
+    ],
+    "id": "v2-58"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "30": "i",
+      "19": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3670350",
+      "geonames:1734883",
+      "geonames:3682108",
+      "geonames:1627549"
+    ],
+    "id": "v2-59"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "4": "b",
+      "45": "m"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3067542",
+      "geonames:2187454",
+      "geonames:2521857",
+      "geonames:2184397"
+    ],
+    "id": "v2-60"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "16": "r",
+      "33": "n"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1649593",
+      "geonames:3689560",
+      "geonames:1627267",
+      "geonames:3648546"
+    ],
+    "id": "v2-61"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "2": "o",
+      "37": "l"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "country:bolivia",
+      "geonames:1730713",
+      "geonames:3904666",
+      "geonames:1724489"
+    ],
+    "id": "v2-62"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "18": "r",
+      "13": "n"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1627549",
+      "geonames:3682108",
+      "geonames:1638870",
+      "geonames:3669808"
+    ],
+    "id": "v2-63"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "14": "r",
+      "8": "r"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1894616",
+      "geonames:3471795",
+      "geonames:1852890",
+      "geonames:3455784"
+    ],
+    "id": "v2-64"
+  },
+  {
+    "width": 8,
+    "height": 7,
+    "fixed": {
+      "2": "r",
+      "54": "l"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3439748",
+      "geonames:1812754",
+      "geonames:3833412",
+      "geonames:1793505"
+    ],
+    "id": "v2-65"
+  },
+  {
+    "width": 7,
+    "height": 6,
+    "fixed": {
+      "28": "o",
+      "15": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:1862010",
+      "geonames:3461406",
+      "geonames:1861464",
+      "geonames:3460845"
+    ],
+    "id": "v2-66"
+  },
+  {
+    "width": 6,
+    "height": 6,
+    "fixed": {
+      "18": "v",
+      "7": "a"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3650472",
+      "geonames:7281987",
+      "geonames:3655673",
+      "geonames:1605957"
+    ],
+    "id": "v2-67"
+  },
+  {
+    "width": 7,
+    "height": 7,
+    "fixed": {
+      "3": "a",
+      "46": "t"
+    },
+    "version": "2026-12-25-v1",
+    "best": [
+      "geonames:3460740",
+      "geonames:7424125",
+      "geonames:3460598",
+      "geonames:1862010"
+    ],
+    "id": "v2-68"
+  }
+]

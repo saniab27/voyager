@@ -1,4 +1,5 @@
-import { daily, history, stats, utcDay, dateLabel } from './calendar.js';
+import { hintSearch } from './hints.js';
+import { daily, history, stats, utcDay, dateLabel, untilReset, boardCount } from './calendar.js';
 import { progressStore, legacyArchive, resultFor, finish } from './progress.js';
 import { clean, indexPlaces } from './dictionary.js';
 import { scoreTrip } from './route.js';
@@ -15,7 +16,7 @@ const store=progressStore(storage,places,message=>$('#storage-note').textContent
 const legacy=legacyArchive(storage,puzzles,records,places,store);
 const practice={...puzzles[0],label:'Practice'};
 let sides, boardCells, puzzle, seeds, route, current, complete, activeCell, pending;
-let first, bestReplay, hints;
+let first, bestReplay, hints, search;
 let today=utcDay();
 const title=p=>p.label??dateLabel(p.day);
 
@@ -29,12 +30,14 @@ function save(){
 }
 function load(selected){
   if(selected.version!==dictionaryVersion) throw new Error('Missing dictionary '+selected.version);
+  today=utcDay();
   puzzle=selected;
   $('#rollover').hidden=true;
   const grid=createGrid(puzzle.width,puzzle.height);
   sides=grid.sides;
   boardCells=grid.cells;
   seeds=puzzle.fixed;
+  search=hintSearch(sides,seeds,{names,places,matching});
   const record=store.read(puzzle);
   route=record?.route??Array(4).fill(null);
   pending=record?.pending??{};
@@ -52,9 +55,10 @@ function cover(){
     <p>Connect four places to make<br>the longest round trip.</p>
     <button class="pill primary" id="play">${complete?'View results':(route.some(x=>x!==null)||Object.keys(pending).length)?'Resume':'Play'}</button>
     <button class="pill" id="learn">How to play</button>
-    <footer><b>${title(puzzle)}</b><br>Daily geography puzzle</footer></div>`;
+    <footer><b>${title(puzzle)}</b><br>Daily geography puzzle<br><small id="reset-clock"></small></footer></div>`;
   $('#play').onclick = () => openDay(daily(utcDay()));
   $('#learn').onclick = rules;
+  updateClock();
 }
 function openDay(selected){
   popup.close();
@@ -92,7 +96,7 @@ $('#stats').onclick = () => {
 $('#more').onclick = () => {
   modal('<h2>Voyager</h2><button class="link" id="menuHelp">How to play</button><button class="link" id="note">Editor’s note</button><button class="link" id="past">All puzzles</button>');
   $('#menuHelp').onclick = rules;
-  $('#note').onclick = () => modal('<h2>Editor’s note</h2><p>Can you make two opposite sides land close together on the map? That gives you four chances to cross the globe.</p><p>This edition rotates 50 screened puzzles on a common UTC calendar. Regional points are approximate. The best route is calculated within this list.</p><small>City data from <a href="https://www.geonames.org/">GeoNames</a> via geonamescache 3.0.2 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtered and rounded. Country coordinates from Google Public Data. Map from Natural Earth via world-atlas.</small>');
+  $('#note').onclick = () => modal('<h2>Editor’s note</h2><p>Can you make two opposite sides land close together on the map? That gives you four chances to cross the globe.</p><p>This edition rotates '+boardCount+' screened puzzles on a common UTC calendar. Regional points are approximate. The best route is calculated within this list.</p><small>City data from <a href="https://www.geonames.org/">GeoNames</a> via geonamescache 3.0.2 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtered and rounded. Country coordinates from Google Public Data. Map from Natural Earth via world-atlas.</small>');
   $('#past').onclick = () => {
     const available=[practice,...legacy,...history(utcDay())];
     modal('<h2>Puzzles</h2>'+available.map(p=>`<button class="link">${title(p)} · ${p.width} × ${p.height} ${store.read(p)?.first?'✓':''}</button>`).join(''));
@@ -163,28 +167,6 @@ function wordsFor(trip){
 }
 function pattern(trip, side){
   return sidePattern(sides, seeds, wordsFor(trip), side);
-}
-const patterns=new Map();
-function candidates(trip,i){
-  const mask=pattern(trip,i);
-  if(!patterns.has(mask)) patterns.set(mask,matching(mask));
-  const used = trip.map((id,j)=>j===i?null:names[id]);
-  return patterns.get(mask).filter(id=>!used.includes(names[id]));
-}
-
-// Hints only suggest words that can lead to a complete puzzle.
-function canFinish(trip){
-  const empty=[0,1,2,3].filter(i=>trip[i]===null);
-  if(!empty.length) return true;
-  const [i,choices]=empty.map(i=>[i,candidates(trip,i)]).sort((a,b)=>a[1].length-b[1].length)[0];
-  const tried=new Set();
-  return choices.some(id=>{
-    if(tried.has(names[id])) return false;
-    tried.add(names[id]);
-    const next=[...trip];
-    next[i]=id;
-    return canFinish(next);
-  });
 }
 function board(focus=false,startCell){
   const {width:w,height:h}=puzzle;
@@ -345,6 +327,7 @@ function board(focus=false,startCell){
     board(true);
   };
   function enter(v){
+    const selected=current;
     route[current]=v;
     pending=remainingDraft(sides, pending, current, names[v]);
     for(let step=1;step<=4;step++){
@@ -353,6 +336,15 @@ function board(focus=false,startCell){
     }
     save();
     board(route.includes(null));
+    if(route.includes(null) && !search.canFinish(route)){
+      const message=$('#matches');
+      message.textContent='These places leave no way to finish. ';
+      const change=document.createElement('button');
+      change.textContent='Change '+places[v][0];
+      change.className='change-place';
+      change.onclick=()=>{current=selected;board(true)};
+      message.append(change);
+    }
   }
   function resetMessage(){
     if(!dirty){
@@ -383,16 +375,7 @@ function board(focus=false,startCell){
     if(box.querySelector('.option')){resetMessage();return}
     hints++;
     save();
-    const options=[];
-    const shown=new Set();
-    for(const v of candidates(route,current)){
-      if(shown.has(names[v])) continue;
-      shown.add(names[v]);
-      const next=[...route];
-      next[current]=v;
-      if(v!==id && canFinish(next)) options.push(v);
-      if(options.length===5) break;
-    }
+    const options=search.suggestions(route,current);
     box.innerHTML=options.map(v=>`<button class="option">${places[v][0]}<small>${places[v][1]}</small></button>`).join('') ||
       '<p>No other solution from here. Try clearing a crossing word.</p>';
     box.querySelectorAll('.option').forEach((b,j)=>b.onclick=()=>enter(options[j]));
@@ -400,14 +383,27 @@ function board(focus=false,startCell){
   resetMessage();
   if(focus || matchMedia("(pointer:fine)").matches) input.focus({preventScroll:true});
 }
+function updateClock(){
+  const clock=$('#reset-clock');
+  if(!clock) return;
+  const minutes=Math.ceil(untilReset()/60000);
+  clock.textContent='Next puzzle in '+Math.floor(minutes/60)+'h '+minutes%60+'m · 00:00 UTC';
+}
+
+let resetTimer;
 function checkDay(){
-  if(today===utcDay()) return;
-  today=utcDay();
-  if($('.cover') && !popup.open) cover();
-  else $('#rollover').hidden=false;
+  clearTimeout(resetTimer);
+  if(today!==utcDay()){
+    today=utcDay();
+    if($('.cover')) cover();
+    else $('#rollover').hidden=false;
+  }
+  updateClock();
+  resetTimer=setTimeout(checkDay,Math.min(untilReset(),60000));
 }
 $('#rollover').onclick=()=>openDay(daily(utcDay()));
+window.addEventListener('pageshow',checkDay);
 window.addEventListener('focus',checkDay);
 document.addEventListener('visibilitychange',checkDay);
-setInterval(checkDay,15000);
 cover();
+checkDay();

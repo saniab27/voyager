@@ -154,3 +154,4 @@ li{padding:9px 0;border-bottom:1px solid var(--line)}
 .leg{text-align:left;padding:9px 4px;overflow-wrap:anywhere}
 .leg[aria-pressed=true]{background:#e7efff;box-shadow:inset 3px 0 #104ac3;padding-left:10px}
 .leg[data-trip="1"][aria-pressed=true]{background:#fff0e9;box-shadow:inset 3px 0 #b9320d}
+.change-place{padding:4px 0;font-weight:650;text-decoration:underline}
