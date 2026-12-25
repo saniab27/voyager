@@ -1,3 +1,4 @@
+import { editableIndices, readEntry, backspaceEntry } from './entry.js';
 import { createGrid, gridLetters, sidePattern, remainingDraft } from './grid.js';
 
 // Each number is the index of a place in places.js. Null means an empty stop.
@@ -17,7 +18,7 @@ try {
   localStorage.setItem('voyager-dynamic-start', firstDay);
 } catch {}
 const memory = {};
-let day, seeds, route, current, complete;
+let day, seeds, route, current, complete, activeCell;
 // Each unfinished square has one value, even if two sides share it.
 let pending = {};
 function read(days){
@@ -36,7 +37,7 @@ function saveKey(days){
 }
 function save(){
   const key = saveKey(day);
-  memory[key] = {route:[...route],complete,current,pending:{...pending}};
+  memory[key] = {route:[...route],complete,current,activeCell,pending:{...pending}};
   try {localStorage.setItem(key,JSON.stringify(memory[key]))} catch {}
 }
 function puzzleFor(days){
@@ -58,6 +59,7 @@ function load(days){
   route = record?.route?.slice() || Array(4).fill(null);
   pending = {...record?.pending};
   complete = record?.complete || false;
+  activeCell = record?.activeCell;
   current = record?.current ?? Math.max(0,route.indexOf(null));
 }
 function cover(){
@@ -73,7 +75,7 @@ function cover(){
 function openDay(days){
   popup.close();
   load(days);
-  complete ? results() : board();
+  complete ? results() : board(false,activeCell);
 }
 function modal(html){
   $('dialog section').innerHTML = html;
@@ -257,12 +259,12 @@ function board(focus=false,startCell){
   const cells=sides[current];
   const tiles=cells.map(cell=>$('[data-cell="'+cell+'"]'));
   const locks=[...word];
-  const editable=locks.flatMap((ch,i)=>ch==='.'?[i]:[]);
+  const editable=editableIndices(word);
   let draft=cells.map(cell=>grid[cell]||'.'), base;
   let dirty=id===null && draft.join('')!==word;
   const resume=()=>dirty ? Math.max(0,draft.indexOf('.')) : 0;
-  let start=startCell ? cells.indexOf(startCell) : resume();
-  let cursor;
+  let start=cells.includes(startCell) ? cells.indexOf(startCell) : resume();
+  let cursor, entry;
   // Confirmed names count toward distance. Editing one turns it back into
   // individual letters until the player confirms the replacement.
   function persistDraft(){
@@ -282,7 +284,6 @@ function board(focus=false,startCell){
         else if(pending[cell]?.letter!==draft[i]) pending[cell]={letter:draft[i],side:current};
       }
     }
-    save();
   }
   // A native keyboard input sits inside the board. Its letters are painted in
   // the cells so a phone keyboard, pasted text and desktop input all work.
@@ -294,6 +295,8 @@ function board(focus=false,startCell){
       tile.setAttribute('aria-label',labels[current]+' letter '+(i+1)+', '+(letter||'empty')+(locks[i]!=='.'?', fixed':''));
     });
     input.style.gridArea=tiles[cursor].style.gridArea;
+    activeCell=cells[cursor];
+    save();
     $('#submit').disabled=route.includes(null) || dirty;
     $('#add').disabled=!dirty;
     $('#clear').disabled=route[current]===null && !cells.some(cell=>pending[cell]?.side===current);
@@ -302,7 +305,9 @@ function board(focus=false,startCell){
     base=[...draft];
     input.value='';
     start=index;
-    cursor=editable.find(i=>i>=start)??editable[0];
+    if(!editable.some(i=>i>=start)) start=0;
+    entry=readEntry(word,base,start,'');
+    cursor=entry.cursor;
     paint();
   }
   move(start);
@@ -320,26 +325,38 @@ function board(focus=false,startCell){
       return;
     }
     move(cell ? cells.indexOf(cell) : resume());
+    resetMessage();
     input.dataset.tapped=String(cell);
     input.focus();
   });
   function type(){
     delete input.dataset.tapped;
-    const raw=clean(input.value);
-    // A player resuming halfway through a side may retype the entire name.
-    let pos=raw.length===word.length ? 0 : start;
-    draft=[...base];
-    for(const character of raw){
-      while(pos<word.length && locks[pos]!=='.' && locks[pos]!==character) pos++;
-      if(pos>=word.length) break;
-      draft[pos++]=character;
-    }
-    cursor=editable.find(i=>i>=pos)??editable.at(-1);
+    entry=readEntry(word,base,start,clean(input.value));
+    draft=entry.draft;
+    cursor=entry.cursor;
     persistDraft();
     paint();
     resetMessage();
   }
-  input.oninput=type;
+  function backspace(event){
+    if(event.isComposing || !event.cancelable) return;
+    event.preventDefault();
+    const change=backspaceEntry(word,draft,cursor,clean(input.value),entry);
+    if(change.at===undefined){
+      input.value=change.raw;
+      type();
+    } else {
+      draft[change.at]='.';
+      persistDraft();
+      move(change.at);
+      resetMessage();
+    }
+  }
+  input.oninput=event=>{if(!event.isComposing) type()};
+  input.oncompositionend=type;
+  input.onbeforeinput=event=>{
+    if(event.inputType==='deleteContentBackward') backspace(event);
+  };
   input.onkeydown=e=>{
     if(e.isComposing) return;
     if(e.key==='Escape'){board(true);return}
@@ -348,16 +365,7 @@ function board(focus=false,startCell){
       const step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
       move(editable[(editable.indexOf(cursor)+step+editable.length)%editable.length]);
     }
-    if(e.key==='Backspace' && !input.value){
-      e.preventDefault();
-      const at=draft[cursor]!=='.'?cursor:editable.filter(i=>i<cursor).at(-1);
-      if(at!==undefined){
-        draft[at]='.';
-        persistDraft();
-        move(at);
-        resetMessage();
-      }
-    }
+    if(e.key==='Backspace') backspace(e);
   };
   $('#clear').onclick=()=>{
     route[current]=null;
@@ -376,26 +384,23 @@ function board(focus=false,startCell){
     board(route.includes(null));
   }
   function resetMessage(){
-    box.textContent=dirty?'Press Enter or tap Add place to check.':route[current]===null?
-      'Tap the grid and type a '+word.length+'-letter place.':places[id][0]+' · '+places[id][1];
+    if(!dirty){
+      box.textContent=route[current]===null ? 'Tap the grid and type a '+word.length+'-letter place.' : places[id][0]+' · '+places[id][1];
+      return;
+    }
+    const remaining=draft.filter(letter=>letter==='.').length;
+    box.textContent=remaining ? remaining+' more letter'+(remaining===1?'':'s')+' to go.' : 'Press Enter or tap Add place to check.';
   }
 
   $('#guess').onsubmit=e=>{
     e.preventDefault();
     if(!dirty) return;
     const raw=clean(input.value);
-    if(raw.length>word.length){
-      box.textContent='This side takes '+word.length+' letters. Use Backspace to shorten the entry.';
+    if(raw.length>word.length || (entry.overflow && raw.length<word.length)){
+      box.textContent='Too many letters. Use Backspace to shorten the entry.';
       return;
     }
-    let guess=draft.join('');
-    if(raw.length===word.length) guess=raw;
-    // A missing letter can be identical to a preceding fixed letter.
-    if(start===0 && raw.length===editable.length && guess.includes('.')){
-      let k=0;
-      guess=locks.map(ch=>ch==='.'?raw[k++]:ch).join('');
-    }
-    const {error,ids}=checkName(guess,route,current);
+    const {error,ids}=checkName(entry.guess,route,current);
     if(error){box.textContent=error;return}
     if(ids.length===1){enter(ids[0]);return}
     // A shared spelling can refer to different locations with different scores.
