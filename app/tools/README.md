@@ -1,0 +1,24 @@
+# Offline puzzle preparation
+
+Run from the repository root with Python 3.11. The frozen 2026-12-25-v1 dictionary
+retains the original accepted spellings, coordinates and row order for migration.
+Rebuild it with the pinned GeoNames snapshot and original allowlist.
+
+```sh
+git show fb51698:app/public/places.js > /tmp/voyager-original.js
+python3 -m pip download --no-deps --dest /tmp geonamescache==3.0.2
+python3 app/tools/import_places.py /tmp/geonamescache-3.0.2-py3-none-any.whl /tmp/voyager-original.js
+```
+
+Columns are display name, region, latitude, longitude, stable ID, normalized spelling
+and familiarity tier. Cities use GeoNames IDs matched by display name and coordinates
+rounded to three decimals. [GeoNames](https://www.geonames.org/) data is filtered and
+adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Country and territory points retain the demo's Google Public Data coordinates.
+US states and continents retain approximate points. These use scoped IDs.
+No new aliases or disputed-region changes are introduced in v1. Keep this snapshot
+immutable when publishing future versions. The date is the dictionary build date.
+
+Tier 0 includes regions and selected cities. Tier 1 adds capitals and large cities.
+Tier 2 includes every remaining accepted location. These are editorial starting
+points requiring playtesting. All tiers are accepted during play.

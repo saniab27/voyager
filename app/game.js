@@ -1,9 +1,11 @@
+import { clean, indexPlaces } from './dictionary.js';
 import { scoreTrip } from './route.js';
 import { setupMap } from './map.js';
 import { editableIndices, readEntry, backspaceEntry } from './entry.js';
 import { createGrid, gridLetters, sidePattern, remainingDraft } from './grid.js';
 
-// Each number is the index of a place in places.js. Null means an empty stop.
+const {places,names,byName,matching}=indexPlaces(records);
+const migrate = record => record && ({...record,route:record.route.map(id=>typeof id==='number'?records[id][4]:id)});
 const $ = selector => document.querySelector(selector);
 const app = $('#app'), popup = $('#popup');
 let sides, boardCells;
@@ -27,11 +29,11 @@ function read(days){
   const key = saveKey(days);
   try {
     const record=memory[key] || JSON.parse(localStorage.getItem(key));
-    if(record) return record;
+    if(record) return migrate(record);
     // Only reuse older three-board saves when the puzzle for this date matches.
     const oldIndex=((firstDay-dayNumber+days)%3+3)%3;
     if(puzzleFor(days)===puzzles[oldIndex])
-      return JSON.parse(localStorage.getItem('voyager-dynamic-'+title(days)));
+      return migrate(JSON.parse(localStorage.getItem('voyager-dynamic-'+title(days))));
   } catch {return memory[key]}
 }
 function saveKey(days){
@@ -39,7 +41,7 @@ function saveKey(days){
 }
 function save(){
   const key = saveKey(day);
-  memory[key] = {route:[...route],complete,current,activeCell,pending:{...pending}};
+  memory[key] = {version:dictionaryVersion,route:[...route],complete,current,activeCell,pending:{...pending}};
   try {localStorage.setItem(key,JSON.stringify(memory[key]))} catch {}
 }
 function puzzleFor(days){
@@ -103,7 +105,7 @@ $('#stats').onclick = () => {
 $('#more').onclick = () => {
   modal('<h2>Voyager</h2><button class="link" id="menuHelp">How to play</button><button class="link" id="note">Editor’s note</button><button class="link" id="past">All puzzles</button>');
   $('#menuHelp').onclick = rules;
-  $('#note').onclick = () => modal('<h2>Editor’s note</h2><p>Can you make two opposite sides land close together on the map? That gives you four chances to cross the globe.</p><p>This demo uses a limited place list and approximate points for regions. The best route is calculated within this list.</p><small>City data from GeoNames via geonamescache. Country coordinates from Google Public Data. Map from Natural Earth via world-atlas.</small>');
+  $('#note').onclick = () => modal('<h2>Editor’s note</h2><p>Can you make two opposite sides land close together on the map? That gives you four chances to cross the globe.</p><p>This demo uses a limited place list and approximate points for regions. The best route is calculated within this list.</p><small>City data from <a href="https://www.geonames.org/">GeoNames</a> via geonamescache 3.0.2 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtered and rounded. Country coordinates from Google Public Data. Map from Natural Earth via world-atlas.</small>');
   $('#past').onclick = () => {
     modal('<h2>Puzzles</h2>'+puzzles.map((_,i)=>`<button class="link">${title(i)} · ${sizeFor(i)} ${read(i)?.complete?'✓':''}</button>`).join(''));
     document.querySelectorAll('dialog .link').forEach((b,i)=>b.onclick=()=>openDay(i));
@@ -113,14 +115,6 @@ $('#more').onclick = () => {
 const coordinates = trip => trip.map(id => id===null ? null : places[id].slice(2,4));
 const total = trip => scoreTrip(coordinates(trip)).total;
 const km = n => Math.round(n).toLocaleString('en-US')+' km';
-const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
-const names = places.map(p=>clean(p[0]));
-// Exact lookups don't need to search the list or solve the puzzle.
-const byName = new Map();
-names.forEach((name,id)=>{
-  if(!byName.has(name)) byName.set(name,[]);
-  byName.get(name).push(id);
-});
 function checkName(text,trip,i){
   const name=clean(text);
   const mask=pattern(trip,i);
@@ -183,12 +177,7 @@ function pattern(trip, side){
 const patterns=new Map();
 function candidates(trip,i){
   const mask=pattern(trip,i);
-  if(!patterns.has(mask)){
-    const test=new RegExp('^'+mask+'$');
-    const matches=[];
-    names.forEach((name,id)=>{if(test.test(name)) matches.push(id)});
-    patterns.set(mask,matches);
-  }
+  if(!patterns.has(mask)) patterns.set(mask,matching(mask));
   const used = trip.map((id,j)=>j===i?null:names[id]);
   return patterns.get(mask).filter(id=>!used.includes(names[id]));
 }
