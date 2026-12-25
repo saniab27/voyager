@@ -26,7 +26,9 @@ function save(){
   first=existing?.first??first;
   if(existing?.bestReplay && (!bestReplay || existing.bestReplay.score>bestReplay.score))
     bestReplay=existing.bestReplay;
-  store.write(puzzle,{route,complete,current,activeCell,pending,hints,first,bestReplay});
+  const saved=store.write(puzzle,{route,complete,current,activeCell,pending,hints,first,bestReplay});
+  const indicator=$('#save-status');
+  if(indicator) indicator.hidden=!saved;
 }
 function load(selected){
   if(selected.version!==dictionaryVersion) throw new Error('Missing dictionary '+selected.version);
@@ -195,7 +197,8 @@ function board(focus=false,startCell){
     
     <div id="matches" aria-live="polite"></div>
     <form class="row" id="guess"><button class="pill primary" id="add">Add place</button>
-    <button type="button" class="pill" id="submit" ${count<4?'disabled':''}>Submit trip</button></form></div></div></div>`;
+    <button type="button" class="pill" id="submit" ${count<4?'disabled':''}>Submit trip</button></form>
+    <small id="save-status" hidden>Progress saved in this browser</small></div></div></div>`;
   $('#help').onclick=rules;
   $('#list').onclick=()=>{
     modal('<h2>Your route</h2>'+route.map((v,i)=>`<button class="link">${i+1}. ${labels[i]} &nbsp; ${v===null?'Empty':places[v][0]+' · '+places[v][1]}</button>`).join(''));

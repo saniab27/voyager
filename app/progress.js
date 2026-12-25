@@ -53,31 +53,57 @@ export function restore(record,puzzle,places) {
 
 export function progressStore(storage,places,notice) {
   const memory=new Map();
+  const recovery=new Set();
   const key=p=>'voyager:v1:puzzle:'+p.id;
+  const fallback=(p,k)=>k+':recovery:'+p.version;
+  let warning='';
+  function report(message){
+    if(warning===message) return;
+    warning=message;
+    notice(message);
+  }
+  const unavailable='Progress is available only in this tab.';
+  function decode(raw,puzzle) {
+    try { return restore(JSON.parse(raw),puzzle,places); }
+    catch { return undefined; }
+  }
   function read(puzzle) {
     const k=key(puzzle);
-    if (memory.has(k)) return restore(memory.get(k),puzzle,places);
-    let raw;
-    try { raw=storage().getItem(k); }
-    catch { notice('Progress is available only in this tab.'); return; }
-    if (raw===null) return;
+    if(memory.has(k)) return restore(memory.get(k),puzzle,places);
     try {
-      const restored=restore(JSON.parse(raw),puzzle,places);
-      if (restored) return restored;
-    } catch { /* Keep incompatible saves intact. */ }
-    memory.set(k,null);
-    notice('This save could not be read. New changes for this puzzle stay in this tab.');
+      const db=storage();
+      const raw=db.getItem(k);
+      const saved=decode(raw,puzzle);
+      if(saved) return saved;
+      // Leave an incompatible record intact and resume this version separately.
+      const alternate=decode(db.getItem(fallback(puzzle,k)),puzzle);
+      if(raw!==null || alternate){
+        recovery.add(k);
+        if(!alternate) report('The previous save could not be read. New progress will be stored separately.');
+      }
+      return alternate;
+    } catch {
+      report(unavailable);
+    }
   }
   function write(puzzle,state) {
     const k=key(puzzle);
     const record=structuredClone({...state,schema:1,id:puzzle.id,version:puzzle.version});
-    if (!memory.has(k)) {
-      try {
-        storage().setItem(k,JSON.stringify(record));
-        return;
-      } catch { notice('Progress is available only in this tab.'); }
+    try {
+      const db=storage();
+      if(!recovery.has(k)){
+        const raw=db.getItem(k);
+        if(raw!==null && !decode(raw,puzzle)) recovery.add(k);
+      }
+      db.setItem(recovery.has(k)?fallback(puzzle,k):k,JSON.stringify(record));
+      memory.delete(k);
+      if(!memory.size) report('');
+      return true;
+    } catch {
+      memory.set(k,record);
+      report(unavailable);
+      return false;
     }
-    memory.set(k,record);
   }
   return {read,write};
 }

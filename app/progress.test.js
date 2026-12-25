@@ -73,3 +73,48 @@ test('midnight UTC switches once and preserves the previous day across time zone
   assert.deepEqual(daily(utcDay(Date.parse('2027-02-09T13:00:00+13:00'))),after);
   assert.deepEqual(history(after.day)[1],before);
 });
+
+function localDatabase(){
+  const db=new Map();
+  return {getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
+}
+
+test('a fresh session restores confirmed stops, draft, cursor, hints and scores',()=>{
+  const db=localDatabase();
+  const session=()=>progressStore(()=>db,places,()=>{});
+  const draft={...state,complete:false,first:null,route:[p.best[0],null,null,null],
+    current:1,activeCell:14,hints:3,pending:{14:{side:1,letter:'n'}}};
+  assert.equal(session().write(p,draft),true);
+  const resumed=session().read(p);
+  for(const key of ['route','pending','current','activeCell','hints']) assert.deepEqual(resumed[key],draft[key]);
+  assert.equal(session().read(daily(p.day+1)),undefined);
+  const replay=resultFor(p.best,places,p.day+1,0);
+  session().write(p,finish(state,replay));
+  assert.deepEqual(session().read(p).first,state.first);
+  assert.deepEqual(session().read(p).bestReplay,replay);
+});
+
+test('recovery survives a restart without overwriting incompatible data',()=>{
+  for(const raw of ['{',JSON.stringify({...state,version:'other'})]){
+    const db=localDatabase(), k='voyager:v1:puzzle:'+p.id;
+    db.setItem(k,raw);
+    const session=()=>progressStore(()=>db,places,()=>{});
+    const store=session();
+    assert.equal(store.read(p),undefined);
+    assert.equal(store.write(p,state),true);
+    assert.deepEqual(session().read(p).first,state.first);
+    assert.equal(db.getItem(k),raw);
+  }
+});
+
+test('retry a failed write on the next edit and clear the storage warning',()=>{
+  const db=localDatabase();
+  let blocked=true,message;
+  const store=progressStore(()=>{if(blocked) throw Error(); return db},places,m=>message=m);
+  assert.equal(store.write(p,state),false);
+  assert.ok(message);
+  blocked=false;
+  assert.equal(store.write(p,{...state,hints:4}),true);
+  assert.equal(message,'');
+  assert.equal(progressStore(()=>db,places,assert.fail).read(p).hints,4);
+});
