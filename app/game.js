@@ -186,8 +186,11 @@ function candidates(trip,i){
 function canFinish(trip){
   const empty=[0,1,2,3].filter(i=>trip[i]===null);
   if(!empty.length) return true;
-  const i=empty.sort((a,b)=>pattern(trip,a).split('.').length-pattern(trip,b).split('.').length)[0];
-  return candidates(trip,i).some(id=>{
+  const [i,choices]=empty.map(i=>[i,candidates(trip,i)]).sort((a,b)=>a[1].length-b[1].length)[0];
+  const tried=new Set();
+  return choices.some(id=>{
+    if(tried.has(names[id])) return false;
+    tried.add(names[id]);
     const next=[...trip];
     next[i]=id;
     return canFinish(next);
@@ -383,7 +386,10 @@ function board(focus=false,startCell){
   $('#hint').onclick=()=>{
     if(box.querySelector('.option')){resetMessage();return}
     const options=[];
+    const shown=new Set();
     for(const v of candidates(route,current)){
+      if(shown.has(names[v])) continue;
+      shown.add(names[v]);
       const next=[...route];
       next[current]=v;
       if(v!==id && canFinish(next)) options.push(v);

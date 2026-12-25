@@ -27,3 +27,18 @@ Generate candidates with `python3 -B app/tools/generate.py --seed 20261225 --cou
 The seed controls tie order and examples. Clue pairs use opposite sides and exclude
 corners. Generation counts unique spellings and never writes to the public folder.
 Run offline tests with `python3 -B -m unittest discover -s app/tools`.
+
+## Screening
+
+Run `python3 -B app/tools/screen.py /tmp/screening.jsonl` with a new output path.
+The first line scores the original A/S tutorial. Later lines contain candidate
+clues, example spellings, and exact results per tier including route counts,
+distinct spelling counts, viable opening spellings per side, dead ends and best IDs.
+The proposed gate is 3 familiar completions, 10 through tier 1, at least 3 viable
+tier 1 openings per side and a tier 1 route worth 75% of the full optimum.
+Review the examples for regional balance and repetition before selecting boards.
+The tutorial fails the familiar gate and stays outside the screened daily pool.
+
+Reproduce the selected 50 boards with `python3 -B app/tools/select_boards.py /tmp/screening.jsonl`.
+The selection is pinned to the report order, seed and dictionary version.
+Archive the report outside the published site for human review before release.
