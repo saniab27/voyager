@@ -23,3 +23,37 @@ export function createGrid(width, height) {
   }
   return { sides, cells };
 }
+
+// Rebuild from the remaining words so clearing a side never erases a crossing.
+export function gridLetters(sides, fixed, words, pending = {}) {
+  const letters = { ...fixed };
+  words.forEach((word, side) => {
+    if (!word) return;
+    sides[side].forEach((cell, index) => {
+      letters[cell] ??= word[index];
+    });
+  });
+  for (const [cell, entry] of Object.entries(pending)) {
+    letters[cell] ??= entry.letter;
+  }
+  return letters;
+}
+
+// Only seeds and confirmed neighbors constrain a replacement word.
+export function sidePattern(sides, fixed, words, side) {
+  const neighbors = words.map((word, index) => index === side ? null : word);
+  const letters = gridLetters(sides, fixed, neighbors);
+  return sides[side].map(cell => letters[cell] ?? '.').join('');
+}
+
+// Keep a matching corner typed by a neighbor if this word is later removed.
+export function remainingDraft(sides, pending, side, word = null) {
+  const remaining = { ...pending };
+  sides[side].forEach((cell, index) => {
+    const entry = pending[cell];
+    if (entry && (entry.side === side || (word && entry.letter !== word[index]))) {
+      delete remaining[cell];
+    }
+  });
+  return remaining;
+}

@@ -1,4 +1,4 @@
-import { createGrid } from './grid.js';
+import { createGrid, gridLetters, sidePattern, remainingDraft } from './grid.js';
 
 // Each number is the index of a place in places.js. Null means an empty stop.
 const $ = selector => document.querySelector(selector);
@@ -189,17 +189,11 @@ function results(){
   window.scrollTo(0,0);
 }
 
-// Each side contributes its letters to the same set of squares.
-function letters(trip){
-  const grid = {...seeds};
-  trip.forEach((id,i)=>{
-    if(id!==null) sides[i].forEach((cell,j)=>grid[cell]=names[id][j]);
-  });
-  return grid;
+function wordsFor(trip){
+  return trip.map(id => id === null ? null : names[id]);
 }
-function pattern(trip,i){
-  const grid = letters(trip.map((id,j)=>j===i?null:id));
-  return sides[i].map(cell=>grid[cell]||'.').join('');
+function pattern(trip, side){
+  return sidePattern(sides, seeds, wordsFor(trip), side);
 }
 const patterns=new Map();
 function candidates(trip,i){
@@ -228,8 +222,7 @@ function canFinish(trip){
 function board(focus=false,startCell){
   const {width:w,height:h}=puzzle;
   const count=route.filter(x=>x!==null).length;
-  const grid=letters(route);
-  for(const [cell,entry] of Object.entries(pending)) grid[cell] ??= entry.letter;
+  const grid=gridLetters(sides, seeds, wordsFor(route), pending);
   const word=pattern(route,current);
   const id=route[current];
   app.innerHTML=`<div class="game playing">
@@ -368,13 +361,13 @@ function board(focus=false,startCell){
   };
   $('#clear').onclick=()=>{
     route[current]=null;
-    for(const cell of cells) if(pending[cell]?.side===current) delete pending[cell];
+    pending=remainingDraft(sides, pending, current);
     save();
     board(true);
   };
   function enter(v){
     route[current]=v;
-    for(const cell of cells) delete pending[cell];
+    pending=remainingDraft(sides, pending, current, names[v]);
     for(let step=1;step<=4;step++){
       const next=(current+step)%4;
       if(route[next]===null){current=next;break}
