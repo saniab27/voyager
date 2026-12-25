@@ -22,10 +22,25 @@ function routeLayer(points, kind, leg) {
     <g class="track">${paths.join('')}</g><g class="markers">${arrows.join('')}${stops}</g></g>`;
 }
 
+// Allow half a world of movement in either direction from the default view.
+export function panOffset(value) {
+  return Math.max(-180, Math.min(180, value));
+}
+
+// A flight crossing the date line may have its midpoint outside this range.
+export function legCenter(from, to) {
+  const line = arc(from, to);
+  if (!line.length) return from[1];
+  const center = (line[0][0] + line.at(-1)[0]) / 2 - 180;
+  if (center > 180) return center - 360;
+  if (center < -180) return center + 360;
+  return center;
+}
+
 export function setupMap(svg, yours, best) {
   const layers = [routeLayer(yours,'yours'), routeLayer(best,'best')];
   // Use a single SVG definition for each route, repeated at 360° intervals.
-  const copies = id => [-360,0,360,720].map(x => `<use href="#${id}" x="${x}"/>`).join('');
+  const copies = id => [-360,0,360].map(x => `<use href="#${id}" x="${x}"/>`).join('');
   svg.innerHTML = `<defs>
     <image id="world" href="/world.svg" width="360" height="180"/>
     <g id="playerRoute">${layers[0]}</g><g id="bestRoute">${layers[1]}</g>
@@ -34,9 +49,9 @@ export function setupMap(svg, yours, best) {
   let offset = 0, drag;
   const views = document.querySelectorAll('[data-ocean]');
   function pan(value) {
-    offset = ((value % 360) + 360) % 360;
+    offset = panOffset(value);
     svg.setAttribute('viewBox', `${offset} 0 360 180`);
-    views.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.ocean)===offset));
+    views.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.ocean)===Math.abs(offset)));
   }
   function clearFocus() {
     svg.classList.remove('focused');
@@ -53,9 +68,7 @@ export function setupMap(svg, yours, best) {
     if (selected) return;
     const points=button.dataset.trip==='0'?yours:best;
     const i=Number(button.dataset.leg);
-    const line=arc(points[i],points[(i+1)%points.length]);
-    const center=line.length ? (line[0][0]+line.at(-1)[0])/2-180 : points[i][1];
-    pan(center);
+    pan(legCenter(points[i],points[(i+1)%points.length]));
     svg.classList.add('focused');
     svg.querySelector('#focusedRoute').innerHTML=routeLayer(points,points===yours?'yours':'best',i);
     button.setAttribute('aria-pressed','true');
@@ -63,11 +76,13 @@ export function setupMap(svg, yours, best) {
   }
   svg.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0) return;
-    drag = { x:event.clientX, offset };
+    drag = { x:event.clientX, id:event.pointerId };
     svg.setPointerCapture(event.pointerId);
   };
   svg.onpointermove = event => {
-    if (drag && event.isPrimary) pan(drag.offset + (drag.x-event.clientX)*360/svg.clientWidth);
+    if (drag?.id !== event.pointerId || !svg.clientWidth) return;
+    pan(offset + (drag.x-event.clientX)*360/svg.clientWidth);
+    drag.x = event.clientX;
   };
   svg.onlostpointercapture = () => { drag = null; };
   svg.onkeydown = event => {
