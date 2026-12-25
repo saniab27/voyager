@@ -1,3 +1,5 @@
+import { daily, history, stats, utcDay, dateLabel } from './calendar.js';
+import { progressStore, legacyArchive, resultFor, finish } from './progress.js';
 import { clean, indexPlaces } from './dictionary.js';
 import { scoreTrip } from './route.js';
 import { setupMap } from './map.js';
@@ -5,80 +7,58 @@ import { editableIndices, readEntry, backspaceEntry } from './entry.js';
 import { createGrid, gridLetters, sidePattern, remainingDraft } from './grid.js';
 
 const {places,names,byName,matching}=indexPlaces(records);
-const migrate = record => record && ({...record,route:record.route.map(id=>typeof id==='number'?records[id][4]:id)});
 const $ = selector => document.querySelector(selector);
 const app = $('#app'), popup = $('#popup');
-let sides, boardCells;
 const labels = ['Top →','Right ↓','Bottom →','Left ↓'];
-let puzzle;
-const today = new Date();
-const date = days => new Date(today.getFullYear(),today.getMonth(),today.getDate()-days);
-const title = days => date(days).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-// Anchor the puzzle rotation so saved trips keep their original seeds.
-const dayNumber = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()) / 86400000;
-let firstDay = dayNumber;
-try {
-  firstDay = Number(localStorage.getItem('voyager-dynamic-start')) || dayNumber;
-  localStorage.setItem('voyager-dynamic-start', firstDay);
-} catch {}
-const memory = {};
-let day, seeds, route, current, complete, activeCell;
-// Each unfinished square has one value, even if two sides share it.
-let pending = {};
-function read(days){
-  const key = saveKey(days);
-  try {
-    const record=memory[key] || JSON.parse(localStorage.getItem(key));
-    if(record) return migrate(record);
-    // Only reuse older three-board saves when the puzzle for this date matches.
-    const oldIndex=((firstDay-dayNumber+days)%3+3)%3;
-    if(puzzleFor(days)===puzzles[oldIndex])
-      return migrate(JSON.parse(localStorage.getItem('voyager-dynamic-'+title(days))));
-  } catch {return memory[key]}
-}
-function saveKey(days){
-  return 'voyager-dynamic-'+title(days)+'-'+sizeFor(days);
-}
+const storage=()=>window.localStorage;
+const store=progressStore(storage,places,message=>$('#storage-note').textContent=message);
+const legacy=legacyArchive(storage,puzzles,records,places,store);
+const practice={...puzzles[0],label:'Practice'};
+let sides, boardCells, puzzle, seeds, route, current, complete, activeCell, pending;
+let first, bestReplay, hints;
+let today=utcDay();
+const title=p=>p.label??dateLabel(p.day);
+
 function save(){
-  const key = saveKey(day);
-  memory[key] = {version:dictionaryVersion,route:[...route],complete,current,activeCell,pending:{...pending}};
-  try {localStorage.setItem(key,JSON.stringify(memory[key]))} catch {}
+  // A second tab might already have recorded a first submission.
+  const existing=store.read(puzzle);
+  first=existing?.first??first;
+  if(existing?.bestReplay && (!bestReplay || existing.bestReplay.score>bestReplay.score))
+    bestReplay=existing.bestReplay;
+  store.write(puzzle,{route,complete,current,activeCell,pending,hints,first,bestReplay});
 }
-function puzzleFor(days){
-  const n=puzzles.length;
-  return puzzles[((firstDay-dayNumber+days)%n+n)%n];
-}
-function sizeFor(days){
-  const {width,height}=puzzleFor(days);
-  return width+' × '+height;
-}
-function load(days){
-  day = days;
-  puzzle = puzzleFor(day);
-  const grid = createGrid(puzzle.width, puzzle.height);
-  sides = grid.sides;
-  boardCells = grid.cells;
-  seeds = puzzle.fixed;
-  const record = read(day);
-  route = record?.route?.slice() || Array(4).fill(null);
-  pending = {...record?.pending};
-  complete = record?.complete || false;
-  activeCell = record?.activeCell;
-  current = record?.current ?? Math.max(0,route.indexOf(null));
+function load(selected){
+  if(selected.version!==dictionaryVersion) throw new Error('Missing dictionary '+selected.version);
+  puzzle=selected;
+  $('#rollover').hidden=true;
+  const grid=createGrid(puzzle.width,puzzle.height);
+  sides=grid.sides;
+  boardCells=grid.cells;
+  seeds=puzzle.fixed;
+  const record=store.read(puzzle);
+  route=record?.route??Array(4).fill(null);
+  pending=record?.pending??{};
+  complete=record?.complete??false;
+  activeCell=record?.activeCell;
+  current=record?.current??0;
+  first=record?.first;
+  bestReplay=record?.bestReplay;
+  hints=record?.hints??0;
 }
 function cover(){
-  load(0);
+  today=utcDay();
+  load(daily(today));
   app.innerHTML = `<div class="cover"><img src="globe.svg" alt=""><h1>Voyager</h1>
     <p>Connect four places to make<br>the longest round trip.</p>
     <button class="pill primary" id="play">${complete?'View results':(route.some(x=>x!==null)||Object.keys(pending).length)?'Resume':'Play'}</button>
     <button class="pill" id="learn">How to play</button>
-    <footer><b>${title(0)}</b><br>Daily geography puzzle</footer></div>`;
-  $('#play').onclick = () => openDay(0);
+    <footer><b>${title(puzzle)}</b><br>Daily geography puzzle</footer></div>`;
+  $('#play').onclick = () => openDay(daily(utcDay()));
   $('#learn').onclick = rules;
 }
-function openDay(days){
+function openDay(selected){
   popup.close();
-  load(days);
+  load(selected);
   complete ? results() : board(false,activeCell);
 }
 function modal(html){
@@ -95,20 +75,28 @@ function rules(){
 }
 $('#home').onclick = cover;
 $('#close').onclick = () => popup.close();
-$('#yesterday').onclick = () => openDay(1);
+$('#yesterday').onclick = () => openDay(daily(utcDay()-1));
 $('#stats').onclick = () => {
-  const games = puzzles.map((_,i)=>read(i));
-  let streak = 0;
-  for(let i=games[0]?.complete?0:1;games[i]?.complete;i++) streak++;
-  modal(`<h2>Stats</h2><p>${games.filter(g=>g?.complete).length} completed · ${streak} day streak</p><small>Based on the ${puzzles.length} demo puzzles on this device.</small>`);
+  const days=history(utcDay());
+  const {completed,streak}=stats(days,store.read);
+  const rows=days.map(p=>{
+    const record=store.read(p);
+    if(!record?.first) return '';
+    return `<li><b>${title(p)}</b><br>First trip · ${km(record.first.score)} · ${record.first.hints} hints
+      <br><small>Submitted ${dateLabel(record.first.day)} UTC</small>
+      ${record.bestReplay?'<br>Best replay · '+km(record.bestReplay.score):''}</li>`;
+  }).join('');
+  modal(`<h2>Stats</h2><p>${completed} completed · ${streak} day streak</p>
+    <small>Daily puzzles reset at midnight UTC. Late finishes count toward completions. Only same-day finishes extend your streak.</small><ol>${rows}</ol>`);
 };
 $('#more').onclick = () => {
   modal('<h2>Voyager</h2><button class="link" id="menuHelp">How to play</button><button class="link" id="note">Editor’s note</button><button class="link" id="past">All puzzles</button>');
   $('#menuHelp').onclick = rules;
-  $('#note').onclick = () => modal('<h2>Editor’s note</h2><p>Can you make two opposite sides land close together on the map? That gives you four chances to cross the globe.</p><p>This demo uses a limited place list and approximate points for regions. The best route is calculated within this list.</p><small>City data from <a href="https://www.geonames.org/">GeoNames</a> via geonamescache 3.0.2 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtered and rounded. Country coordinates from Google Public Data. Map from Natural Earth via world-atlas.</small>');
+  $('#note').onclick = () => modal('<h2>Editor’s note</h2><p>Can you make two opposite sides land close together on the map? That gives you four chances to cross the globe.</p><p>This edition rotates 50 screened puzzles on a common UTC calendar. Regional points are approximate. The best route is calculated within this list.</p><small>City data from <a href="https://www.geonames.org/">GeoNames</a> via geonamescache 3.0.2 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtered and rounded. Country coordinates from Google Public Data. Map from Natural Earth via world-atlas.</small>');
   $('#past').onclick = () => {
-    modal('<h2>Puzzles</h2>'+puzzles.map((_,i)=>`<button class="link">${title(i)} · ${sizeFor(i)} ${read(i)?.complete?'✓':''}</button>`).join(''));
-    document.querySelectorAll('dialog .link').forEach((b,i)=>b.onclick=()=>openDay(i));
+    const available=[practice,...legacy,...history(utcDay())];
+    modal('<h2>Puzzles</h2>'+available.map(p=>`<button class="link">${title(p)} · ${p.width} × ${p.height} ${store.read(p)?.first?'✓':''}</button>`).join(''));
+    document.querySelectorAll('dialog .link').forEach((b,i)=>b.onclick=()=>openDay(available[i]));
   };
 };
 
@@ -122,7 +110,7 @@ function checkName(text,trip,i){
   if(!new RegExp('^'+mask+'$').test(name)) return {error:'Check the fixed and crossing letters.'};
   if(trip.some((v,j)=>i!==j && names[v]===name)) return {error:'That place is already on your route.'};
   const ids=byName.get(name);
-  return ids ? {ids} : {error:'That spelling isn’t in this demo’s place list.'};
+  return ids ? {ids} : {error:'That spelling isn’t in the place list.'};
 }
 function results(){
   const sample=puzzle.best;
@@ -134,6 +122,7 @@ function results(){
   const rank=score>=target?'Globetrotter':score>=.75*target?'Navigator':score>=.5*target?'Explorer':'Traveler';
   app.innerHTML=`<div class="game results"><div class="eyebrow">Your round trip</div><div class="row"><h2>${km(score)}</h2><b>${rank}</b></div>
   <p>${Math.floor(100*score/target)}% of the best route’s ${km(target)}. <button id="ranks">Ranks</button></p>
+  <small class="record">${title(puzzle)} · First trip ${km(first.score)}${bestReplay?' · Best replay '+km(bestReplay.score):''}</small>
   <div class="trip-layout"><div>
   <div class="row" role="group" aria-label="Routes to display"><button class="tab yours">Your trip</button><button class="tab best">Best</button><button class="tab">Both</button></div>
   <svg class="map" viewBox="0 0 360 180" role="img" tabindex="0" aria-label="World route map. Drag or use left and right arrows to pan."></svg>
@@ -162,8 +151,8 @@ function results(){
   $('#ranks').onclick=()=>modal('<h2>Ranks</h2><p>Compared with the best trip</p>Traveler · 0%<br>Explorer · 50%<br>Navigator · 75%<br>Globetrotter · 100%<p>The best trip is the longest valid loop in the demo list.</p>');
   $('#edit').onclick=()=>{complete=false;save();board()};
   $('#again').onclick=()=>{
-    modal('<h2>Start over?</h2><p>This replaces the saved trip for this puzzle.</p><button class="pill primary" id="reset">Start over</button>');
-    $('#reset').onclick=()=>{popup.close();route.fill(null);pending={};complete=false;current=0;save();board()};
+    modal('<h2>Start over?</h2><p>Your first result and best replay will stay saved.</p><button class="pill primary" id="reset">Start over</button>');
+    $('#reset').onclick=()=>{popup.close();route.fill(null);pending={};complete=false;current=0;hints=0;activeCell=undefined;save();board()};
   };
   window.scrollTo(0,0);
 }
@@ -203,7 +192,7 @@ function board(focus=false,startCell){
   const word=pattern(route,current);
   const id=route[current];
   app.innerHTML=`<div class="game playing">
-    <div class="row heading"><div><h2>Voyager</h2><small>${title(day)}</small></div>
+    <div class="row heading"><div><h2>Voyager</h2><small>${title(puzzle)}</small></div>
       <button id="help"><span aria-hidden="true">?</span> How to play</button></div>
     <div class="layout">
     <div class="board" role="group" aria-label="${w} by ${h} crossword" style="--w:${w};--h:${h}"><div class="center"><div class="eyebrow">Round trip</div>
@@ -229,7 +218,13 @@ function board(focus=false,startCell){
     modal('<h2>Your route</h2>'+route.map((v,i)=>`<button class="link">${i+1}. ${labels[i]} &nbsp; ${v===null?'Empty':places[v][0]+' · '+places[v][1]}</button>`).join(''));
     document.querySelectorAll('dialog .link').forEach((b,i)=>b.onclick=()=>{popup.close();current=i;board(true)});
   };
-  $('#submit').onclick=()=>{complete=true;save();results()};
+  $('#submit').onclick=()=>{
+    const previous=store.read(puzzle);
+    const result=finish(previous??{},resultFor(route,places,utcDay(),hints));
+    ({first,bestReplay,complete}=result);
+    save();
+    results();
+  };
   const input=$('#entry'), box=$('#matches');
   const cells=sides[current];
   const tiles=cells.map(cell=>$('[data-cell="'+cell+'"]'));
@@ -385,6 +380,8 @@ function board(focus=false,startCell){
   };
   $('#hint').onclick=()=>{
     if(box.querySelector('.option')){resetMessage();return}
+    hints++;
+    save();
     const options=[];
     const shown=new Set();
     for(const v of candidates(route,current)){
@@ -402,4 +399,14 @@ function board(focus=false,startCell){
   resetMessage();
   if(focus || matchMedia("(pointer:fine)").matches) input.focus({preventScroll:true});
 }
+function checkDay(){
+  if(today===utcDay()) return;
+  today=utcDay();
+  if($('.cover') && !popup.open) cover();
+  else $('#rollover').hidden=false;
+}
+$('#rollover').onclick=()=>openDay(daily(utcDay()));
+window.addEventListener('focus',checkDay);
+document.addEventListener('visibilitychange',checkDay);
+setInterval(checkDay,15000);
 cover();

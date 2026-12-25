@@ -26,7 +26,7 @@ def select(reports):
 
 if __name__=='__main__':
     boards = select([json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()])
-    target = PUBLIC/'edition-v1.json'
+    target = PUBLIC.parent/'edition-v1.json'
     text = json.dumps(boards,indent=2)+'\n'
     if target.exists() and target.read_text()!=text:
         raise ValueError('Edition already exists. Create a new version.')

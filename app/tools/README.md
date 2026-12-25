@@ -42,3 +42,32 @@ The tutorial fails the familiar gate and stays outside the screened daily pool.
 Reproduce the selected 50 boards with `python3 -B app/tools/select_boards.py /tmp/screening.jsonl`.
 The selection is pinned to the report order, seed and dictionary version.
 Archive the report outside the published site for human review before release.
+
+## Daily edition and release checks
+
+The first edition starts on 21 December 2026 UTC and cycles through 50 boards.
+Each UTC date has its own puzzle ID. Add future editions using a new effective
+date in calendar.js and preserve earlier editions and dictionary versions.
+The demo archive and practice fixture are separate from the streak calendar.
+First results persist in browser storage. Replays and late archive completions
+cannot increase a same-day streak. Clearing site data removes local history.
+
+From a fresh checkout, run the following checks before publishing.
+
+```sh
+npm ci
+node --test app/*.test.js
+python3 -B -m unittest discover -s app/tools
+npm run build
+npm run preview
+```
+
+Use the repository root on Vercel with the Vite build command `npm run build`
+and output directory `dist`. No backend or environment variables are needed.
+Check that only bundled assets, geography, puzzle data and licenses are served.
+The casual client exposes the best routes. It cannot verify competitive results.
+
+Before a public release, review the selected candidates with players and test
+the preview on physical phones. Check keyboard visibility, locked corners,
+restore after two letters, Hint, replay, map panning and UTC rollover. A preview
+domain and a production domain have separate browser storage.

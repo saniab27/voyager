@@ -145,3 +145,6 @@ li{padding:9px 0;border-bottom:1px solid var(--line)}
 #submit:enabled{background:#a4e699;color:#111;border-color:#111}
 #submit:disabled{color:#777;border-color:#aaa}
 @media(max-width:520px){#matches{margin:12px 0 8px}}
+.record{display:block;margin-bottom:12px}
+#storage-note:not(:empty),#rollover{background:#fff0b8;font-size:14px;padding:10px;text-align:center;width:100%}
+#rollover{background:var(--mint);font-weight:650}
