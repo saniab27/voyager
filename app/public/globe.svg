@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">Voyager, a smiling globe with a red orbit</title>
+  <defs>
+    <clipPath id="front"><path d="M0 200V170L150 46L160 26H200V200Z"/></clipPath>
+    <clipPath id="planet"><circle cx="106" cy="101" r="68"/></clipPath>
+    <path id="orbit" d="M115 41C160 -2 198 0 163 53C134 99 68 159 32 179C12 190 6 178 18 151L10 146L39 132L38 160L29 156Q17 175 32 166C63 149 127 87 153 47C176 10 158 15 123 49Z" fill="#ff5248" stroke-width="4"/>
+  </defs>
+  <g stroke="#111" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#orbit"/>
+    <circle cx="106" cy="101" r="68" fill="#65baff"/>
+    <g clip-path="url(#planet)" fill="#a2ea73" stroke-width="3.8">
+      <path d="M32 116Q43 102 57 113L67 121Q74 125 70 136L63 157 37 147Z"/>
+      <path d="M78 76Q81 70 90 72L104 74Q114 76 112 83Q111 87 105 90L95 103Q91 108 83 105Q78 103 78 94C78 87 72 84 78 76Z"/>
+      <path d="M99 174Q99 143 111 143L129 143Q139 142 150 158L127 177Z"/>
+      <path d="M108 27Q104 40 117 42L128 45Q136 47 140 36Z"/>
+    </g>
+    <circle cx="106" cy="101" r="68" fill="none"/>
+    <use href="#orbit" clip-path="url(#front)"/>
+    <circle cx="153" cy="100" r="5.6" stroke="none" fill="#111"/>
+    <path d="M153 121Q158 128 168 127" fill="none"/>
+  </g>
+</svg>
