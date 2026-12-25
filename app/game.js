@@ -127,24 +127,25 @@ function results(){
   <div class="row" role="group" aria-label="Routes to display"><button class="tab yours">Your trip</button><button class="tab best">Best</button><button class="tab">Both</button></div>
   <svg class="map" viewBox="0 0 360 180" role="img" tabindex="0" aria-label="World route map. Drag or use left and right arrows to pan."></svg>
   <div class="map-controls row"><small>↔ Drag to pan</small><button data-ocean="180">Center Pacific</button><button data-ocean="0">Reset view</button></div>
-  </div><div class="itinerary"><div class="leg-heading"></div><ol></ol>
+  </div><div class="itinerary"><small class="leg-tip">Select a leg to center it on the map.</small><div class="leg-heading"></div><ol></ol>
   <div class="row"><button class="pill" id="edit">Edit trip</button><button class="pill primary" id="again">Play again</button></div>
   </div></div></div>`;
-  const showMap=setupMap($('.map'),trips[0].points,trips[1].points);
+  const map=setupMap($('.map'),trips[0].points,trips[1].points);
   function show(mode){
     document.querySelectorAll('.tab').forEach((b,i)=>{
       b.classList.toggle('active',i===mode);
       b.setAttribute('aria-pressed',i===mode);
     });
-    showMap(mode);
+    map.show(mode);
     const visible=mode===2 ? [0,1] : [mode];
     $('.leg-heading').innerHTML=visible.map(n=>`<b class="${n?'best':'yours'}">${n?'Best':'Your trip'} · ${km(trips[n].total)}</b>`).join('');
     $('ol').innerHTML=route.map((_,i)=>`<li>${visible.map(n=>{
       const {ids,legs}=trips[n];
       const [name,region]=places[ids[i]];
       const next=places[ids[(i+1)%ids.length]][0];
-      return `<div><b>${name}</b> <small>${region}</small><br><small>${km(legs[i])} → ${next}</small></div>`;
+      return `<button class="leg" data-trip="${n}" data-leg="${i}" aria-pressed="false"><b>${name}</b> <small>${region}</small><br><small>${km(legs[i])} → ${next}</small></button>`;
     }).join('')}</li>`).join('');
+    document.querySelectorAll('.leg').forEach(button=>button.onclick=()=>map.focus(button));
   }
   show(0);
   document.querySelectorAll('.tab').forEach((b,i)=>b.onclick=()=>show(i));
