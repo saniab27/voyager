@@ -22,3 +22,8 @@ immutable when publishing future versions. The date is the dictionary build date
 Tier 0 includes regions and selected cities. Tier 1 adds capitals and large cities.
 Tier 2 includes every remaining accepted location. These are editorial starting
 points requiring playtesting. All tiers are accepted during play.
+
+Generate candidates with `python3 -B app/tools/generate.py --seed 20261225 --count 10`.
+The seed controls tie order and examples. Clue pairs use opposite sides and exclude
+corners. Generation counts unique spellings and never writes to the public folder.
+Run offline tests with `python3 -B -m unittest discover -s app/tools`.
