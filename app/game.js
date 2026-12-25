@@ -1,3 +1,5 @@
+import { scoreTrip } from './route.js';
+import { setupMap } from './map.js';
 import { editableIndices, readEntry, backspaceEntry } from './entry.js';
 import { createGrid, gridLetters, sidePattern, remainingDraft } from './grid.js';
 
@@ -108,19 +110,8 @@ $('#more').onclick = () => {
   };
 };
 
-// Great-circle distance on a spherical Earth.
-function distance(a,b){
-  const rad = Math.PI/180;
-  const [, ,lat,lon] = places[a], [, ,y,x] = places[b];
-  const h = Math.sin((lat-y)*rad/2)**2 + Math.cos(lat*rad)*Math.cos(y*rad)*Math.sin((lon-x)*rad/2)**2;
-  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
-}
-function total(trip){
-  return trip.reduce((sum,a,i)=>{
-    const b = trip[(i+1)%trip.length];
-    return a===null || b===null ? sum : sum+distance(a,b);
-  },0);
-}
+const coordinates = trip => trip.map(id => id===null ? null : places[id].slice(2,4));
+const total = trip => scoreTrip(coordinates(trip)).total;
 const km = n => Math.round(n).toLocaleString('en-US')+' km';
 const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const names = places.map(p=>clean(p[0]));
@@ -139,46 +130,38 @@ function checkName(text,trip,i){
   const ids=byName.get(name);
   return ids ? {ids} : {error:'That spelling isn’t in this demo’s place list.'};
 }
-// Interpolate on the sphere, splitting lines at the date line.
-function draw(trip,color){
-  const rad=Math.PI/180;
-  function vector(id){
-    const y=places[id][2]*rad, x=places[id][3]*rad;
-    return [Math.cos(y)*Math.cos(x),Math.cos(y)*Math.sin(x),Math.sin(y)];
-  }
-  let path='', dots='';
-  trip.forEach((id,i)=>{
-    const a=vector(id), next=trip[(i+1)%4], b=vector(next);
-    const angle=distance(id,next)/6371;
-    let last;
-    for(let j=0;j<=80;j++){
-      const t=j/80;
-      const [x,y,z]=a.map((v,k)=>v*Math.sin((1-t)*angle)+b[k]*Math.sin(t*angle));
-      if(angle<1e-9) break;
-      const px=180+Math.atan2(y,x)/rad, py=90-Math.atan2(z,Math.hypot(x,y))/rad;
-      path+=(j===0 || Math.abs(px-last)>180?'M':'L')+px.toFixed(2)+' '+py.toFixed(2);
-      last=px;
-    }
-    dots+=`<circle cx="${180+places[id][3]}" cy="${90-places[id][2]}" r="${i?2.5:4}" fill="${color}" stroke="white" stroke-width=".8"><title>${i+1}. ${places[id][0]}</title></circle>`;
-  });
-  return `<path d="${path}" fill="none" stroke="${color}" stroke-width="1.4" opacity=".78"/>${dots}`;
-}
 function results(){
-  const sample=puzzle.best, score=total(route), target=total(sample);
+  const sample=puzzle.best;
+  const trips=[route,sample].map(ids=>{
+    const points=coordinates(ids);
+    return {ids,points,...scoreTrip(points)};
+  });
+  const score=trips[0].total, target=trips[1].total;
   const rank=score>=target?'Globetrotter':score>=.75*target?'Navigator':score>=.5*target?'Explorer':'Traveler';
   app.innerHTML=`<div class="game results"><div class="eyebrow">Your round trip</div><div class="row"><h2>${km(score)}</h2><b>${rank}</b></div>
   <p>${Math.floor(100*score/target)}% of the best route’s ${km(target)}. <button id="ranks">Ranks</button></p>
-  <div class="row"><button class="tab" style="color:#1345af">Your trip</button><button class="tab" style="color:#ba3419">Best</button><button class="tab">Both</button></div>
-  <svg class="map" viewBox="0 0 360 180" aria-label="World route map"></svg>
+  <div class="trip-layout"><div>
+  <div class="row" role="group" aria-label="Routes to display"><button class="tab yours">Your trip</button><button class="tab best">Best</button><button class="tab">Both</button></div>
+  <svg class="map" viewBox="0 0 360 180" role="img" tabindex="0" aria-label="World route map. Drag or use left and right arrows to pan."></svg>
+  <div class="map-controls row"><small>↔ Drag to pan</small><button data-ocean="180">Center Pacific</button><button data-ocean="0">Reset view</button></div>
+  </div><div class="itinerary"><div class="leg-heading"></div><ol></ol>
   <div class="row"><button class="pill" id="edit">Edit trip</button><button class="pill primary" id="again">Play again</button></div>
-  <ol></ol></div>`;
+  </div></div></div>`;
+  const showMap=setupMap($('.map'),trips[0].points,trips[1].points);
   function show(mode){
-    document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===mode));
-    $('.map').innerHTML=(mode!==0?draw(sample,'#ba3419'):'')+(mode!==1?draw(route,'#1345af'):'');
-    $('ol').innerHTML=route.map((id,i)=>{
-      const trip=mode===1?sample:route;
-      return `<li><div class="row"><span>${places[trip[i]][0]}<br><small>${places[trip[i]][1]}</small></span><small>${mode===2?places[sample[i]][0]+'<br>'+places[sample[i]][1]:'→ '+km(distance(trip[i],trip[(i+1)%4]))}</small></div></li>`;
-    }).join('');
+    document.querySelectorAll('.tab').forEach((b,i)=>{
+      b.classList.toggle('active',i===mode);
+      b.setAttribute('aria-pressed',i===mode);
+    });
+    showMap(mode);
+    const visible=mode===2 ? [0,1] : [mode];
+    $('.leg-heading').innerHTML=visible.map(n=>`<b class="${n?'best':'yours'}">${n?'Best':'Your trip'} · ${km(trips[n].total)}</b>`).join('');
+    $('ol').innerHTML=route.map((_,i)=>`<li>${visible.map(n=>{
+      const {ids,legs}=trips[n];
+      const [name,region]=places[ids[i]];
+      const next=places[ids[(i+1)%ids.length]][0];
+      return `<div><b>${name}</b> <small>${region}</small><br><small>${km(legs[i])} → ${next}</small></div>`;
+    }).join('')}</li>`).join('');
   }
   show(0);
   document.querySelectorAll('.tab').forEach((b,i)=>b.onclick=()=>show(i));
